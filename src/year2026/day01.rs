@@ -4,21 +4,18 @@ use crate::utils::*;
 
 impl Solution for Challenge<2026, 1, FirstPart> {
     fn solve(input: &str) -> String {
-        let mut m = HashMap::new();
+        let mut m: HashMap<u32, i32> = HashMap::new();
 
         for n in input.split_whitespace() {
-            let Ok(n) = n.parse::<u32>() else {
-                continue;
-            };
+            let n = n.parse::<u32>().expect("input should be valid");
 
-            let old_c = m.get(&n).unwrap_or(&0);
-            let _ = m.insert(n, 1 + old_c);
+            *m.entry(n).or_default() += 1
         }
 
         let mut pairs: Vec<_> = m.into_iter().collect();
-        pairs.sort_by_key(|p| -p.1);
+        pairs.sort_unstable_by_key(|&(_, count)| -count);
 
-        let res = pairs[0].0 * pairs[1].0 * pairs[2].0;
+        let res: u32 = pairs.iter().take(3).map(|(num, _)| num).product();
 
         res.to_string()
     }
@@ -26,21 +23,18 @@ impl Solution for Challenge<2026, 1, FirstPart> {
 
 impl Solution for Challenge<2026, 1, SecondPart> {
     fn solve(input: &str) -> String {
-        let mut m = HashMap::new();
+        let mut m: HashMap<u32, i32> = HashMap::new();
 
         for n in input.split_whitespace() {
-            let Ok(n) = n.parse::<u32>() else {
-                continue;
-            };
+            let n = n.parse::<u32>().expect("input should be valid");
 
-            let old_c = m.get(&n).unwrap_or(&0);
-            let _ = m.insert(n, 1 + old_c);
+            *m.entry(n).or_default() += 1
         }
 
         let mut pairs: Vec<_> = m.into_iter().collect();
-        pairs.sort_by_key(|p| p.1);
+        pairs.sort_unstable_by_key(|&(_, count)| count);
 
-        let res = pairs[0].0 * pairs[1].0 * pairs[2].0;
+        let res: u32 = pairs.iter().take(3).map(|(num, _)| num).product();
 
         res.to_string()
     }
