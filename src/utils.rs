@@ -3,7 +3,7 @@ use std::{
     fs, io,
     marker::PhantomData,
     path::{Path, PathBuf},
-    time::{Duration, Instant},
+    time::Instant,
 };
 
 use crate::utils::sealed::Sealed;
