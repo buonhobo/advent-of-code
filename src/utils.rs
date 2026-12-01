@@ -70,7 +70,6 @@ impl<const Y: u16, const D: u8, P: Part> Challenge<Y, D, P> {
         Path::new("challenges")
             .join(Y.to_string())
             .join(format!("{:0>2}", D))
-            .join(P::get_dir())
             .join(section.to_string())
     }
 
@@ -80,7 +79,9 @@ impl<const Y: u16, const D: u8, P: Part> Challenge<Y, D, P> {
     }
 
     pub fn load_output(section: Section) -> io::Result<String> {
-        let path = Self::get_path(section).join("output.txt");
+        let path = Self::get_path(section)
+            .join(P::get_dir())
+            .join("output.txt");
         Self::load_file_clean(&path)
     }
 

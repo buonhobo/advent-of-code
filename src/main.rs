@@ -7,7 +7,7 @@ mod year2026;
 
 const YEAR: u16 = 2026;
 const DAY: u8 = 1;
-type PART = SecondPart;
+type PART = FirstPart;
 type Chlg = Challenge<YEAR, DAY, PART>;
 
 fn main() -> io::Result<()> {
