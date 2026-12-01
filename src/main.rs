@@ -11,16 +11,15 @@ type PART = FirstPart;
 type Chlg = Challenge<YEAR, DAY, PART>;
 
 fn main() -> io::Result<()> {
-    let (check_res, time) = Chlg::load(Example)?.check();
+    let (check_res, time) = Chlg::check(Example)?;
 
     if check_res {
         println!("Example is correct\ntime: {time}ms",);
         let (part_sol, time) = Chlg::get_solution(Official)?;
         println!("Official: {part_sol}\ntime: {time}ms");
     } else {
-        println!("Example is not correct...");
         println!(
-            "Expected solution is:\n{}",
+            "Example is not correct...\nExpected solution is:\n{}",
             Chlg::load_output(Example).expect("The example output should be present")
         );
         let (part_sol, _) = Chlg::get_solution(Example)?;

@@ -52,20 +52,10 @@ impl Part for SecondPart {
 }
 
 pub struct Challenge<const Y: u16, const D: u8, P: Part> {
-    input: String,
-    output: String,
     _part: PhantomData<P>,
 }
 
 impl<const Y: u16, const D: u8, P: Part> Challenge<Y, D, P> {
-    pub fn load(section: Section) -> io::Result<Self> {
-        Ok(Self {
-            input: Self::load_input(section)?,
-            output: Self::load_output(section)?,
-            _part: PhantomData,
-        })
-    }
-
     fn get_path(section: Section) -> PathBuf {
         Path::new("challenges")
             .join(Y.to_string())
@@ -101,12 +91,10 @@ impl<const Y: u16, const D: u8, P: Part> Challenge<Y, D, P>
 where
     Challenge<Y, D, P>: Solution,
 {
-    pub fn check(&self) -> (bool, Millis) {
-        let start = Instant::now();
-        let solution = Self::solve(&self.input);
-        let duration = start.elapsed();
-        let result = solution == self.output;
-        (result, duration.as_secs_f32() * 1000.0)
+    pub fn check(section: Section) -> io::Result<(bool, Millis)> {
+        let (solution, millis) = Self::get_solution(section)?;
+        let result = solution == Self::load_output(section)?;
+        Ok((result, millis))
     }
 
     pub fn get_solution(section: Section) -> io::Result<(String, Millis)> {
