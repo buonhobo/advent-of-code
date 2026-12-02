@@ -6,8 +6,8 @@ mod utils;
 mod year2026;
 
 const YEAR: u16 = 2026;
-const DAY: u8 = 1;
-type PART = FirstPart;
+const DAY: u8 = 2;
+type PART = SecondPart;
 type Chlg = Challenge<YEAR, DAY, PART>;
 
 fn main() -> io::Result<()> {
