@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::utils::*;
 
 fn get_map(input: &str) -> Vec<Vec<u8>> {
@@ -53,28 +55,27 @@ fn get_points(map: &[Vec<u8>]) -> Vec<(usize, usize)> {
 
 impl Solution for Challenge<2026, 3, SecondPart> {
     fn solve(input: &str) -> String {
-        let map = get_map(input);
-        // let points = get_points(&map);
+        let map = get_map(&input);
+        let points = get_points(&map);
         let mut count = 0;
 
-        for side in 1..map.len() {
-            for top_left_row in 0..(map.len() - side) {
-                for top_left_col in 0..(map[0].len() - side) {
-                    let Some(first) = map[top_left_row][top_left_col..top_left_col + side]
-                        .iter()
-                        .position(|&n| n == 1)
-                    else {
-                        continue;
-                    };
-                    for rotation in first..side {
-                        let sum = map[top_left_row][top_left_col + rotation] //top left
-                            + map[top_left_row + side - rotation][top_left_col] //bottom left
-                            + map[top_left_row + rotation][top_left_col + side] //top right
-                            + map[top_left_row + side][top_left_col + side - rotation]; //bottom right
+        for (idx, (tlr, tlc)) in points.iter().enumerate() {
+            // I already know that all the next points are below the current one
+            let candidates = points[idx..].iter().filter(|(_, c)| c > tlc);
+            for (trr, trc) in candidates {
+                let rotation = trr - tlr;
+                let side = trc - tlc + rotation;
+                let blr = tlr + side - rotation;
+                let blc = tlc - rotation;
+                let brr = trr + side - rotation;
+                let brc = trc - rotation;
 
-                        count += (sum >> 2) as u32;
-                    }
-                }
+                let sum = map.get(*trr).and_then(|r| r.get(*trc)).unwrap_or(&0)
+                    + map.get(*tlr).and_then(|r| r.get(*tlc)).unwrap_or(&0)
+                    + map.get(blr).and_then(|r| r.get(blc)).unwrap_or(&0)
+                    + map.get(brr).and_then(|r| r.get(brc)).unwrap_or(&0);
+
+                count += (sum >> 2) as u32
             }
         }
 
