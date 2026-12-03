@@ -6,7 +6,7 @@ mod utils;
 mod year2026;
 
 const YEAR: u16 = 2026;
-const DAY: u8 = 2;
+const DAY: u8 = 3;
 type PART = SecondPart;
 type Chlg = Challenge<YEAR, DAY, PART>;
 
