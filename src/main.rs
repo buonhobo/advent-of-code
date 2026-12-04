@@ -1,30 +1,27 @@
 use std::io;
 
-use crate::utils::{Section::*, *};
+use crate::utils::*;
 
 mod utils;
 mod year2026;
 
-const YEAR: u16 = 2026;
-const DAY: u8 = 3;
-type PART = FirstPart;
-type Chlg = Challenge<YEAR, DAY, PART>;
-
 fn main() -> io::Result<()> {
-    let (check_res, time) = Chlg::check(Example)?;
+    let mut tester = Tester::new(2026, 4);
+    tester.add_first_pair(
+        "challenges/2026/04/inputs/official.txt",
+        Some("challenges/2026/04/outputs/first/official.txt"),
+    );
+    tester.add_second_pair(
+        "challenges/2026/04/inputs/official.txt",
+        Some("challenges/2026/04/outputs/second/official.txt"),
+    );
+    tester.add_first_solution("check1", &year2026::day04::part1_check1);
+    tester.add_first_solution("check2", &year2026::day04::part1_check2);
+    tester.add_second_solution("check1", &year2026::day04::part2_check1);
+    tester.add_second_solution("check2", &year2026::day04::part2_check2);
 
-    if check_res {
-        println!("Example is correct\ntime: {time}ms",);
-        let (part_sol, time) = Chlg::get_solution(Official)?;
-        println!("Official: {part_sol}\ntime: {time}ms");
-    } else {
-        println!(
-            "Example is not correct...\nExpected solution is:\n{}",
-            Chlg::load_output(Example).expect("The example output should be present")
-        );
-        let (part_sol, _) = Chlg::get_solution(Example)?;
-        println!("Your solution is: \n{part_sol}");
-    }
+    let table = tabled::Table::new(tester.get_results()?);
+    println!("{table}");
 
     Ok(())
 }
