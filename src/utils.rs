@@ -1,4 +1,4 @@
-use std::{fmt::Display, fs, io::Result, path::PathBuf, time::Instant};
+use std::{fmt::Display, fs, io::Result, path::PathBuf, str::FromStr, time::Instant};
 
 use tabled::Tabled;
 
@@ -51,13 +51,13 @@ struct Evaluation {
 }
 
 impl Pair {
-    fn new<T>(input: T, output: Option<T>) -> Self
+    fn new<T>(base_path: PathBuf, input: T, output: Option<T>) -> Self
     where
         PathBuf: From<T>,
     {
         Self {
-            input: input.into(),
-            output: output.map(PathBuf::from),
+            input: base_path.join(PathBuf::from(input)),
+            output: output.map(|p| base_path.join(PathBuf::from(p))),
         }
     }
 
@@ -112,17 +112,27 @@ impl Tester {
         }
     }
 
+    fn get_base_path(&self) -> PathBuf {
+        PathBuf::from_str(&format!(
+            "challenges/{}/{:0>2}",
+            self.challenge.year, self.challenge.day
+        ))
+        .expect("base path should exist")
+    }
+
     pub fn add_first_pair<T>(&mut self, input: T, output: Option<T>)
     where
         PathBuf: From<T>,
     {
-        self.first_pairs.push(Pair::new(input, output));
+        self.first_pairs
+            .push(Pair::new(self.get_base_path(), input, output));
     }
     pub fn add_second_pair<T>(&mut self, input: T, output: Option<T>)
     where
         PathBuf: From<T>,
     {
-        self.second_pairs.push(Pair::new(input, output));
+        self.second_pairs
+            .push(Pair::new(self.get_base_path(), input, output));
     }
 
     pub fn add_first_solution(&mut self, name: &str, solution: Algo) {
