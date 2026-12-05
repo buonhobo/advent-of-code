@@ -49,7 +49,7 @@ impl Button {
             Button::Bksp if input >= 10 => input / 10,
             _ => return None,
         };
-        if result.checked_ilog10().unwrap_or_default() + 1 > 4 {
+        if result > 9999 {
             return None;
         }
         Some(result)
@@ -116,4 +116,75 @@ pub fn part1_bis(input: &str) -> String {
         .enumerate()
         .fold(0, |sum, (idx, &vis)| sum + idx * vis as usize)
         .to_string();
+}
+
+pub fn part2_iter(input: &str) -> String {
+    let btns: Vec<_> = input.split_whitespace().map(Button::parse).collect();
+    let mut visited: Vec<bool> = vec![false; 10000];
+    let mut queue = vec![0];
+    let mut buttons_offset = vec![0; btns.len()];
+    visited[0] = true;
+
+    loop {
+        let mut flag = false;
+        for selected_button in 0..btns.len() {
+            let offset = &mut buttons_offset[selected_button];
+            let target_offset = queue.len();
+            while *offset < target_offset {
+                *offset += 1;
+                let Some(target) = btns[selected_button].press(queue[*offset - 1]) else {
+                    continue;
+                };
+                if visited[target as usize] {
+                    continue;
+                }
+                flag = true;
+                visited[target as usize] = true;
+                queue.push(target);
+            }
+        }
+        if !flag {
+            return queue.iter().sum::<u32>().to_string();
+        }
+    }
+}
+
+pub fn part1_iter(input: &str) -> String {
+    let btns: Vec<_> = input.split_whitespace().map(Button::parse).collect();
+    let mut visited: Vec<bool> = vec![false; 10000];
+    let mut queue = vec![(0, 0)];
+    let mut buttons_offset = vec![0; btns.len()];
+    visited[0] = true;
+
+    loop {
+        let mut flag = false;
+        for selected_button in 0..btns.len() {
+            let offset = &mut buttons_offset[selected_button];
+            let target_offset = queue.len();
+            while *offset < target_offset {
+                *offset += 1;
+                let (number, depth) = queue[*offset - 1];
+                let Some(target) = btns[selected_button].press(number) else {
+                    continue;
+                };
+                flag = true;
+                if depth < 2 {
+                    queue.push((target, depth + 1));
+                }
+                visited[target as usize] = true;
+
+                // println!(
+                //     "pressed {:?} on {number} and got {target}",
+                //     btns[selected_button]
+                // )
+            }
+        }
+        if !flag {
+            return visited
+                .iter()
+                .enumerate()
+                .fold(0, |sum, (idx, &vis)| sum + idx * (vis as usize))
+                .to_string();
+        }
+    }
 }

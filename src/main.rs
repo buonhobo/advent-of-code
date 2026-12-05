@@ -13,7 +13,9 @@ fn main() -> io::Result<()> {
     tester.add_second_pair("inputs/official.txt", Some("outputs/second/official.txt"));
     tester.add_first_solution("naive", &year2026::day05::part1);
     tester.add_first_solution("opt", &year2026::day05::part1_bis);
+    tester.add_first_solution("iter", &year2026::day05::part1_iter);
     tester.add_second_solution("naive", &year2026::day05::part2);
+    tester.add_second_solution("iter", &year2026::day05::part2_iter);
 
     let table = tabled::Table::new(tester.get_results()?);
     println!("{table}");
