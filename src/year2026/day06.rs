@@ -1,70 +1,84 @@
-use std::collections::{HashMap, HashSet, VecDeque};
-
-fn parse_line(line: &str) -> (u16, Vec<u16>) {
-    let (this, others) = line.split_once("-").unwrap();
-    let this = this.parse().unwrap();
-    let mut others_vec = Vec::with_capacity(4);
-    others_vec.extend(others.split(",").map(str::parse::<u16>).map(Result::unwrap));
-    (this, others_vec)
-}
+use std::collections::{HashMap, HashSet};
 
 pub fn part1(input: &str) -> String {
-    let parsed = input.split_whitespace().map(parse_line).collect::<Vec<_>>();
     let mut lights: HashMap<u16, Vec<u16>> = HashMap::new();
 
-    for (light, others) in parsed {
-        for other in &others {
+    for line in input.split_whitespace() {
+        let (this, others) = line.split_once("-").unwrap();
+        let light = this.parse().unwrap();
+        let mut others_vec = Vec::with_capacity(4);
+        others_vec.extend(others.split(",").map(|n| n.parse::<u16>().unwrap()));
+
+        for other in &others_vec {
             lights
                 .entry(*other)
-                .and_modify(|v| v.push(light))
-                .or_insert_with(|| {
-                    let mut v = Vec::with_capacity(4);
-                    v.push(light);
-                    v
-                });
+                .or_insert_with(|| Vec::with_capacity(4))
+                .push(light)
         }
 
         lights
             .entry(light)
-            .and_modify(|v| v.extend(&others))
-            .or_insert(others);
+            .and_modify(|v| v.extend(&others_vec))
+            .or_insert(others_vec);
     }
 
-    let mut coordinates: HashMap<u16, Vec<u16>> = HashMap::new();
-
-    for (light, _) in &lights {
-        coordinates.insert(*light, Vec::with_capacity(4));
-    }
+    let mut coordinates: HashMap<u16, Vec<u16>> = HashMap::from_iter(
+        lights
+            .iter()
+            .map(|(light, _)| (*light, Vec::with_capacity(3))),
+    );
 
     let extremes = lights
         .iter()
-        .filter_map(|(k, v)| (v.len() == 2).then_some(*k));
-    for (i, extreme) in extremes.enumerate() {
-        let mut stack = VecDeque::new();
-        stack.push_back((extreme, 0));
-        while let Some((next, distance)) = stack.pop_front() {
-            let coords = coordinates.get_mut(&next).unwrap();
-            if coords.get(i).is_some() {
-                continue;
+        .filter_map(|(k, v)| (v.len() == 2).then_some(*k))
+        .skip(1);
+
+    for extreme in extremes {
+        let mut visited = HashSet::with_capacity(coordinates.len());
+        visited.insert(extreme);
+
+        let mut queue = Vec::with_capacity(coordinates.len());
+        queue.push(extreme);
+
+        let mut offset = 0;
+        let mut distance = 0;
+
+        loop {
+            let target_offset = queue.len();
+            let mut flag = false;
+
+            while offset < target_offset {
+                offset += 1;
+
+                let current_light = queue[offset - 1];
+
+                coordinates.get_mut(&current_light).unwrap().push(distance);
+
+                for neighbor in &lights[&current_light] {
+                    if !visited.insert(*neighbor) {
+                        continue;
+                    }
+                    queue.push(*neighbor);
+                    flag = true;
+                }
             }
-            coords.push(distance);
-            lights
-                .get(&next)
-                .unwrap()
-                .iter()
-                .map(|n| (*n, distance + 1))
-                .for_each(|elem| stack.push_back(elem));
+
+            if !flag {
+                break;
+            }
+
+            distance += 1;
         }
     }
 
-    dbg!(coordinates.get(&1));
-    dbg!(coordinates.get(&2));
-    dbg!(coordinates.get(&3));
-    dbg!(coordinates.get(&2026));
+    // dbg!(coordinates.get(&1));
+    // dbg!(coordinates.get(&2));
+    // dbg!(coordinates.get(&3));
+    // dbg!(coordinates.get(&2026));
 
     coordinates
         .iter()
-        .find(|(_, dists)| dists.iter().all(|d| *d == dists[0]))
+        .find(|(_, dists)| dists.iter().skip(1).all(|d| *d == dists[0]))
         .unwrap()
         .0
         .to_string()
